@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalinga Compass clickable prototype</title>
+<meta name="claude:search" content="A clickable phone prototype of a care app that helps a live-in carer, a family and a nurse look after an older person with dementia. Visitors pick one of seven guided flows and tap through the screens: daily route, life map, a coach for hard moments, mood and voice reporting, family story interview, nurse pattern view and a large-type patient screen. Dark navy app frames with amber and teal accents, beside step-by-step notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Syne:wght@700;800&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0B1220;--bg2:#111a2e;--card:#1B2740;--line:#2A3753;--mute:#8E9BB5;--ink:#F4EFE6;--amb:#F5A524;--teal:#2EC4B6;--pink:#F2668B;--vio:#8B7CF6;--paper:#FFF9EF}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+h1,h2,h3{font-family:Syne,"DM Sans",sans-serif;line-height:1.05;margin:0}
+header{padding:28px 20px 0;max-width:1240px;margin:auto}
+header h1{font-size:clamp(30px,5vw,48px)}
+header p{color:var(--mute);margin:8px 0 18px;max-width:68ch}
+header p b{color:var(--ink);font-weight:500}
+.flows{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px;scroll-snap-type:x mandatory}
+.flows button{flex:none;scroll-snap-align:start;min-height:44px;padding:8px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:left;font-size:14px}
+.flows button small{display:block;color:var(--mute);font-size:12px}
+.flows button[aria-pressed=true]{background:var(--amb);color:#1b1206;border-color:var(--amb)}
+.flows button[aria-pressed=true] small{color:#4a3510}
+main{max-width:1240px;margin:auto;padding:8px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:28px;align-items:start}
+.side h2{font-size:26px;margin-bottom:6px}
+.who{color:var(--teal);font-size:14px;font-weight:500}
+.steps{list-style:none;padding:0;margin:16px 0;display:grid;gap:6px}
+.steps button{width:100%;text-align:left;padding:10px 12px;border-radius:10px;display:flex;gap:10px;align-items:flex-start;min-height:44px}
+.steps button .dot{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--mute);margin-top:5px}
+.steps button.done .dot{background:var(--teal);border-color:var(--teal)}
+.steps button.on{background:var(--card)}
+.steps button.on .dot{background:var(--amb);border-color:var(--amb)}
+.steps b{display:block;font-weight:500}
+.steps span.t{color:var(--mute);font-size:14px}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:10px 18px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:500}
+.btn.pri{background:var(--amb);color:#1b1206;border-color:var(--amb)}
+.btn:disabled{opacity:.4;cursor:default}
+.try{margin-top:14px;padding:12px 14px;border-left:3px solid var(--amb);background:var(--bg2);border-radius:0 10px 10px 0;font-size:15px}
+.behind h3{font-size:18px;margin-bottom:10px}
+.behind ul{margin:0;padding-left:18px;color:#cdd5e6;font-size:15px}
+.behind li{margin-bottom:8px}
+.rules{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.rules b{color:var(--ink);font-weight:500}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+/* device */
+.dev{width:min(380px,calc(100vw - 40px));height:760px;border-radius:44px;background:#05080f;padding:12px;box-shadow:0 30px 80px #000a,0 0 0 1px #2a3753}
+.dev.wide{width:min(820px,calc(100vw - 40px));height:600px;border-radius:22px}
+.scr{height:100%;border-radius:34px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;position:relative}
+.dev.wide .scr{border-radius:12px}
+.sb{display:flex;justify-content:space-between;padding:10px 22px 4px;font-size:12px;color:var(--mute);flex:none}
+.body{flex:1;overflow-y:auto;padding:6px 18px 18px;display:flex;flex-direction:column;gap:12px}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--bg2)}
+.tabs span{text-align:center;font-size:12px;padding:10px 0 16px;color:var(--mute)}
+.tabs span.on{color:var(--amb)}
+.tabs i{display:block;width:20px;height:4px;border-radius:2px;background:currentColor;margin:0 auto 6px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top h2{font-size:24px}
+.av{width:38px;height:38px;border-radius:50%;background:var(--amb);color:#1b1206;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.c{background:var(--card);border-radius:16px;padding:14px}
+.lbl{font-size:12px;color:var(--mute);font-weight:500}
+.big{font-size:18px;font-weight:500}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;background:#2EC4B622;color:var(--teal);font-weight:500}
+.tag.h{background:#F2668B22;color:var(--pink)}
+.tag.a{background:#F5A52422;color:var(--amb)}
+.tag.v{background:#8B7CF622;color:var(--vio)}
+.row{display:flex;gap:10px;align-items:center}
+.stop{display:grid;grid-template-columns:48px 14px minmax(0,1fr);gap:10px;align-items:start}
+.stop time{font-size:13px;color:var(--mute);padding-top:2px}
+.stop .ln{width:14px;display:flex;flex-direction:column;align-items:center;height:100%}
+.stop .ln i{width:12px;height:12px;border-radius:50%;background:var(--teal);margin-top:4px}
+.stop .ln b{flex:1;width:2px;background:var(--line);min-height:26px}
+.stop.warn .ln i{background:var(--amb)}
+.choice{display:grid;gap:8px}
+.choice button,.act{min-height:48px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:left;font-weight:500;width:100%}
+.act.pri,.choice button.pri{background:var(--amb);color:#1b1206;border-color:var(--amb);text-align:center}
+.act.ghost{background:none}
+.hint{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #F5A52400}50%{box-shadow:0 0 0 6px #F5A52455}}
+@media(prefers-reduced-motion:reduce){.hint,.rec i{animation:none!important}}
+.say{background:linear-gradient(#1f2d4a,#1B2740);border:1px solid #F5A52455}
+.say .de{font-family:Fraunces,Georgia,serif;font-size:22px;line-height:1.2;margin:4px 0}
+.say .pr{color:var(--amb);font-size:14px}
+.play{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px;border-radius:20px;background:var(--amb);color:#1b1206;font-weight:500;font-size:14px;margin-top:8px}
+.play:before{content:"";border-left:10px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.play.on:before{border:0;width:10px;height:12px;border-left:3px solid;border-right:3px solid}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;width:100%;text-align:left}
+.chk i{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid var(--mute);display:grid;place-items:center}
+.chk.on i{background:var(--teal);border-color:var(--teal)}
+.chk.on i:after{content:"";width:6px;height:11px;border:solid #0B1220;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.faces{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.faces button{aspect-ratio:1;border-radius:14px;background:var(--card);border:2px solid transparent;display:grid;place-items:center}
+.faces button.on{border-color:var(--amb)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px;padding:6px}
+.seg button.on{background:var(--teal);color:#0B1220;border-color:var(--teal);font-weight:700}
+.rec{display:flex;gap:4px;align-items:center;height:40px;justify-content:center}
+.rec i{width:5px;border-radius:3px;background:var(--pink);animation:wave 1s ease-in-out infinite}
+@keyframes wave{50%{transform:scaleY(.35)}}
+.mic{width:76px;height:76px;border-radius:50%;background:var(--pink);margin:0 auto;display:grid;place-items:center}
+.mic:after{content:"";width:16px;height:26px;border-radius:8px;background:#fff}
+.mic.stop:after{width:22px;height:22px;border-radius:4px}
+.bub{padding:12px 14px;border-radius:16px;max-width:88%}
+.bub.ai{background:var(--card);border-bottom-left-radius:4px}
+.bub.me{background:#2EC4B622;align-self:flex-end;border-bottom-right-radius:4px}
+.src{font-size:12px;color:var(--mute);margin-top:6px}
+.src u{color:var(--teal);text-decoration:none}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:4px}
+.toast{background:#2EC4B6;color:#0B1220;border-radius:14px;padding:12px 14px;font-weight:500}
+/* family light app */
+.fam{background:#F7F4EE;color:#1d2433}
+.fam .sb{color:#6b7385}
+.fam .c{background:#fff;box-shadow:0 1px 3px #0001}
+.fam .lbl{color:#6b7385}
+.fam .act{background:#fff;border-color:#e3ddd2;color:#1d2433}
+.fam .act.pri{background:#1d6b63;border-color:#1d6b63;color:#fff}
+.fam .bub.ai{background:#fff}
+.fam .bub.me{background:#d7efe9}
+.fam .tabs{background:#fff;border-color:#e3ddd2}
+.fam .tabs span.on{color:#1d6b63}
+.fam .tag{background:#1d6b6318;color:#1d6b63}
+.fam .tag.h{background:#c2385e18;color:#b23157}
+.fam .tag.a{background:#b8740a18;color:#9a6106}
+.fam .tag.v{background:#6a5ad818;color:#5a4bc4}
+.fam .src u{color:#1d6b63}
+.fam .bar{background:#e3ddd2}.fam .bar i{background:#1d6b63}
+/* patient */
+.pat{background:var(--paper);color:#2A1E12}
+.pat .sb{color:#9C7A55}
+.pbtn{min-height:84px;border-radius:22px;font-size:26px;font-weight:700;background:#fff;border:3px solid #D9C2A0;color:#2A1E12;width:100%}
+.pbtn.on{background:#F5A524;border-color:#B8740A}
+/* nurse */
+.heat{display:grid;grid-template-columns:42px repeat(12,minmax(0,1fr));gap:3px;font-size:11px;color:var(--mute)}
+.heat i{aspect-ratio:1.4;border-radius:3px;display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+main.w{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}main.w .devw{grid-column:1/-1;justify-self:center}main.w .behind{grid-column:auto}
+@media(max-width:1100px){main{grid-template-columns:minmax(0,1fr) auto}.behind{grid-column:1/-1}}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}.devw{justify-self:center;order:-1}.grid2{grid-template-columns:minmax(0,1fr)}.dev{height:700px}.dev.wide{height:auto;min-height:600px}}
+.foot{max-width:1240px;margin:auto;padding:0 20px 40px;color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>Kalinga Compass: try it yourself</h1>
+<p>Navigation for one person's inner world. <b>Grete, 84</b>, a former baker from Kassel with dementia, is cared for at home by <b>Maria</b>, a live-in carer from the Philippines. Her daughter <b>Sabine</b> builds the life story and nurse <b>Jonas</b> supervises. Pick a flow, then tap the highlighted parts of the screen.</p>
+<nav class="flows" id="flows" aria-label="Flows"></nav>
+</header>
+<main id="main">
+<section class="side" aria-live="polite">
+<div class="who" id="who"></div>
+<h2 id="ftitle"></h2>
+<div id="fsub" style="color:var(--mute)"></div>
+<ol class="steps" id="steps"></ol>
+<div class="nav"><button class="btn" id="prev">Back</button><button class="btn pri" id="next">Next</button></div>
+<div class="try" id="try"></div>
+</section>
+<div class="devw"><div class="dev" id="dev"><div class="scr" id="scr"></div></div></div>
+<aside class="behind">
+<h3>Behind this screen</h3>
+<ul id="behind"></ul>
+<div class="rules"><b>Rules we keep everywhere.</b> The carer rates mood; the app never reads faces. The AI words and translates from the family's story and never invents memories. Nothing enters the story without the family's approval. Grete always hears German.</div>
+<p class="note">Personas, places and data are made up for illustration. Tagalog wording is a draft awaiting native-speaker review.</p>
+</aside>
+</main>
+<p class="foot">Use the arrow keys or Back and Next to move through a flow. Sound plays German phrases where your browser allows it.</p>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const S={f:0,s:0,lang:'en',sit:null,chk:{},rate:null,mood:null,drink:null,sleep:null,rec:0,lvl:2,play:null,ans:0,scan:0,ap:{},land:null,flag:{},pb:null,signed:0};
+
+const SB=(t='09:41')=>`<div class="sb"><span>${t}</span><span>5G · 82%</span></div>`;
+const TABS=on=>`<div class="tabs">${['Today','Compass','Report','Me'].map((t,i)=>`<span class="${i==on?'on':''}"><i></i>${t}</span>`).join('')}</div>`;
+const FTABS=on=>`<div class="tabs">${['Story','Family','Digest','Settings'].map((t,i)=>`<span class="${i==on?'on':''}"><i></i>${t}</span>`).join('')}</div>`;
+const face=(n,c)=>{const m=['M10 27 Q20 19 30 27','M11 26 Q20 22 29 26','M11 25 L29 25','M11 23 Q20 28 29 23','M10 22 Q20 32 30 22'][n];return `<svg width="38" height="38" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="${c}"/><circle cx="14" cy="16" r="2.2" fill="#0B1220"/><circle cx="26" cy="16" r="2.2" fill="#0B1220"/><path d="${m}" stroke="#0B1220" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`};
+const FC=['#F2668B','#f0907a','#8E9BB5','#7fd3c9','#2EC4B6'];
+const play=(id,de)=>`<button class="play ${S.play==id?'on':''}" data-a="play" data-id="${id}" data-de="${de}">${S.play==id?'Playing slowly':'Play in German'}</button>`;
+
+const T={
+ en:{route:"Today's route",weather:"Grete's weather",wx:"Calm morning, cloudy late afternoon",wx2:"Restless 16:00 to 18:00 on 5 of the last 7 days",head:"Heads-up before 16:00",headt:"Have the baking album and baking songs ready",tap:"Open Moment Coach"},
+ tl:{route:"Ruta ngayong araw",weather:"Panahon ni Grete",wx:"Kalmadong umaga, maulap sa hapon",wx2:"Hindi mapakali 16:00 hanggang 18:00, 5 sa huling 7 araw",head:"Paalala bago mag-16:00",headt:"Ihanda ang album ng panaderya at mga kanta",tap:"Buksan ang Moment Coach"}
+};
+
+const SCREENS={
+welcome:()=>`${SB()}<div class="body">
+ <div style="margin-top:20px"><div class="lbl">Welcome, Maria</div><h2 style="font-size:30px;margin-top:6px">Which language do you want the app in?</h2></div>
+ <div class="choice">${[['en','English'],['tl','Tagalog'],['de','Deutsch']].map(([k,n])=>`<button data-a="lang" data-k="${k}" class="${S.lang==k?'pri':''} ${k=='tl'&&S.lang=='en'?'hint':''}">${n}</button>`).join('')}</div>
+ <div class="c"><div class="lbl">Grete's language</div><div class="big">Always German</div><div class="src">Everything Grete hears or sees stays in German. You get each phrase with sound and help to say it.</div></div>
+ <div class="c"><div class="lbl">Phone features, in plain words</div>
+  <div class="row" style="margin-top:8px"><span class="tag">On</span><span>Microphone, only when you tap it</span></div>
+  <div class="row" style="margin-top:6px"><span class="tag">On</span><span>Notifications for heads-ups</span></div>
+  <div class="row" style="margin-top:6px"><span class="tag h">Off</span><span>Live location is never shared</span></div></div>
+ <button class="act pri ${S.lang=='tl'?'hint':''}" data-a="next" style="margin-top:auto">Continue</button></div>`,
+
+today:()=>{const t=T[S.lang=='tl'?'tl':'en'];return `${SB('08:12')}<div class="body">
+ <div class="top"><div><div class="lbl">Sat 13 Dec</div><h2>${t.route}</h2></div><div class="av">GV</div></div>
+ <div class="c" style="background:linear-gradient(135deg,#1B2740,#2a2a48)"><div class="lbl">${t.weather}</div><div class="big">${t.wx}</div><div class="src">${t.wx2} · from your mood checks</div></div>
+ ${[['07:30','Wake-up ritual','Radio WDR 4, coffee with milk, no sugar','memory'],['10:00','Walk to the old bakery','Friedrich-Ebert-Str. · she names the cakes','memory'],['12:00','Lunch, small plates','Eats more when she sets the table',''],['15:30',t.head,t.headt,'warn'],['19:00','Call with Sabine','Video call · 10 min · ask about Peter','']].map(([tm,a,b,k])=>`
+ <div class="stop ${k=='warn'?'warn':''}"><time>${tm}</time><div class="ln"><i></i><b></b></div><div ${k=='warn'?'class="c" style="border:1px solid #F5A52466;padding:10px"':''}><b style="font-weight:500">${a}</b><div style="font-size:14px;color:var(--mute)">${b}</div>${k=='memory'?'<span class="tag v" style="margin-top:4px">from her story</span>':''}${k=='warn'?`<button class="act pri ${S.f==1?'hint':''}" data-a="next" style="margin-top:10px;min-height:44px;padding:8px">${t.tap}</button>`:''}</div></div>`).join('')}
+ ${S.lang=='tl'?'<div class="src">Names and memories stay in German. Draft Tagalog.</div>':''}
+ ${S.f==0?'<button class="act hint" data-a="next">See Grete\'s Compass</button>':''}
+ </div>${TABS(0)}`},
+
+compass:()=>{const L=[
+ {id:'bak',x:70,y:120,n:'Bäckerei Vogel',d:'Her own bakery in Kassel, 1958 to 1994. She opened at 5 every morning.',s:'Told by Sabine · voice interview, 12 Nov'},
+ {id:'hein',x:250,y:90,n:'Heinrich',d:'Her husband, a tram driver. Call him "my Heinrich", never "your late husband".',s:'Told by Sabine · approved'},
+ {id:'xmas',x:180,y:210,n:'Christmas Stollen',d:'Baked Stollen for the whole street every December.',s:'Told by Peter · recipe card photo'},
+ {id:'radio',x:290,y:270,n:'Radio WDR 4',d:'Morning songs. "Kein schöner Land" makes her sing.',s:'Suggested by Maria · approved by Sabine'},
+ {id:'war',x:80,y:300,n:'Kassel, October 1943',d:'Hazard. She lost her home in the bombing as a child. Do not raise it.',s:'Marked sensitive by Sabine',h:1},
+ {id:'hosp',x:220,y:360,n:'Hospital stays',d:'Hazard. White coats and the word "Krankenhaus" upset her.',s:'Marked sensitive by Sabine',h:1}];
+ const sel=L.find(l=>l.id==S.land);
+ return `${SB('08:14')}<div class="body">
+ <div class="top"><div><div class="lbl">Grete's Compass</div><h2>Her inner world</h2></div><div class="av">GV</div></div>
+ <div class="c" style="padding:6px"><svg viewBox="0 0 340 400" width="100%" role="img" aria-label="Life map with landmarks and hazards">
+  <defs><radialGradient id="g" cx="50%" cy="40%"><stop offset="0" stop-color="#22325a"/><stop offset="1" stop-color="#1B2740"/></radialGradient></defs>
+  <rect width="340" height="400" rx="12" fill="url(#g)"/>
+  ${[60,120,180].map(r=>`<circle cx="170" cy="200" r="${r}" fill="none" stroke="#2A3753" stroke-dasharray="3 5"/>`).join('')}
+  <path d="M40 40 C120 70 60 140 120 160 S 230 170 200 230 S 280 300 300 270" fill="none" stroke="#F5A524" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9"/>
+  <text x="30" y="30" fill="#F2668B" font-size="12" font-family="DM Sans">restless</text><text x="300" y="250" text-anchor="middle" fill="#2EC4B6" font-size="12" font-family="DM Sans">calm</text>
+  ${L.map(l=>`<g data-a="land" data-id="${l.id}" style="cursor:pointer" tabindex="0" role="button" aria-label="${l.n}">
+   <circle cx="${l.x}" cy="${l.y}" r="${S.land==l.id?17:13}" fill="${l.h?'#F2668B':'#2EC4B6'}" fill-opacity="${l.h?.25:.25}" stroke="${l.h?'#F2668B':'#2EC4B6'}" stroke-width="2"/>
+   ${l.h?`<path d="M${l.x} ${l.y-6} L${l.x+6} ${l.y+5} L${l.x-6} ${l.y+5}Z" fill="#F2668B"/>`:`<circle cx="${l.x}" cy="${l.y}" r="5" fill="#2EC4B6"/>`}
+   <text x="${l.x}" y="${l.y+30}" text-anchor="middle" fill="#F4EFE6" font-size="12" font-family="DM Sans">${l.n}</text></g>`).join('')}
+ </svg></div>
+ ${sel?`<div class="c" style="border:1px solid ${sel.h?'#F2668B66':'#2EC4B666'}"><span class="tag ${sel.h?'h':''}">${sel.h?'Hazard':'Landmark'}</span><div class="big" style="margin-top:6px">${sel.n}</div><div>${sel.d}</div><div class="src">How do we know? <u>${sel.s}</u></div></div>`
+ :`<div class="c hint"><div class="big">Tap a landmark or a hazard</div><div class="src">Teal: memories, people and places. Pink: topics to avoid. Amber dots: the known route from restless to calm.</div></div>`}
+ </div>${TABS(1)}`},
+
+coach:()=>{const sits=['She wants to go home to the bakery','She refuses washing','She is sad or crying','She is restless and walking'];
+ return `${SB('17:32')}<div class="body">
+ <div class="top"><div><div class="lbl">Moment Coach</div><h2>What is happening?</h2></div><div class="av" style="background:var(--pink)">!</div></div>
+ <div class="c"><div class="rec">${S.rec?Array.from({length:14},(_,i)=>`<i style="height:${10+((i*7)%26)}px;animation-delay:${i*.07}s"></i>`).join(''):''}</div>
+  <div style="text-align:center;font-size:14px;color:var(--mute)">${S.rec?'"Kalinga, gusto ni Grete umuwi sa panaderya"':'Say it in your language, or tap below'}</div></div>
+ <div class="choice">${sits.map((s,i)=>`<button data-a="sit" data-i="${i}" class="${i==0?'hint':''}">${s}</button>`).join('')}</div>
+ <div class="src" style="margin-top:auto">Red-flag words (fall, chest pain, cannot breathe) skip the coach and open the emergency screen: call 112 or the on-call nurse.</div>
+ </div>`},
+
+coach2:()=>{const ck=[['pain','Pain? Watch her face and how she moves'],['toilet','Toilet in the last two hours?'],['drink','A drink in the last hour?']];const all=ck.every(([k])=>S.chk[k]);
+ return `${SB('17:33')}<div class="body">
+ <div class="top"><div><div class="lbl">Moment Coach · wants to go home</div><h2>Turn by turn</h2></div></div>
+ <div class="c"><div class="lbl">1. Check first</div>${ck.map(([k,t])=>`<button class="chk ${S.chk[k]?'on':''} ${!S.chk[k]&&!all?'hint':''}" data-a="chk" data-k="${k}"><i></i>${t}</button>`).join('')}</div>
+ <div class="c say" style="opacity:${all?1:.45}"><div class="lbl">2. Say, warmly and slowly</div><div class="de">„Sie vermissen Ihre Bäckerei.“</div><div class="pr">zee fer-MISS-en EE-ruh BECK-er-eye</div><div style="font-size:14px">You miss your bakery.</div>${play('c1','Sie vermissen Ihre Bäckerei.')}</div>
+ <div class="c" style="opacity:${all?1:.45}"><div class="lbl">3. Then do</div><div class="big">Knead a little dough together</div><div class="src">Worked 7 of 9 evenings · <u>Calm and Joy Kit</u></div><div style="margin-top:8px;font-size:15px">„Zeigen Sie mir, wie man Teig knetet?“ <span style="color:var(--mute)">Will you show me how to knead dough?</span></div>${play('c2','Zeigen Sie mir, wie man Teig knetet?')}</div>
+ <button class="act pri ${all?'hint':''}" data-a="next" ${all?'':'disabled style="opacity:.4"'}>She is settling: rate the moment</button>
+ </div>`},
+
+coach3:()=>`${SB('17:51')}<div class="body">
+ <div><div class="lbl">Moment Coach</div><h2 style="font-size:26px;margin-top:4px">How did it go?</h2></div>
+ <div class="c"><div class="lbl">Two taps. This is how the app learns what works for Grete.</div>
+ <div class="seg" style="margin-top:10px">${['Calmer','Same','Worse'].map(r=>`<button data-a="rate" data-v="${r}" class="${S.rate==r?'on':''} ${!S.rate&&r=='Calmer'?'hint':''}">${r}</button>`).join('')}</div>
+ <div class="lbl" style="margin-top:14px">What helped most?</div>
+ <div class="seg" style="margin-top:8px">${['Dough','Bakery photos','Music'].map((r,i)=>`<button class="${S.rate&&i==0?'on':''}">${r}</button>`).join('')}</div></div>
+ ${S.rate?`<div class="toast">Saved. Kneading dough now helped 8 of 10 evenings.</div>
+ <div class="c"><div class="lbl">Logged for nurse Jonas, automatically</div><div>Episode 17:32 to 17:49 · wants to go home · tried: check, validate, dough · outcome: ${S.rate.toLowerCase()}</div><div class="src">Adds to the evening restlessness pattern</div></div>
+ <button class="act" data-a="next">Done</button>`:''}
+ </div>`,
+
+ladder:()=>{const lv=[
+ ['Do you remember the Christmas Stollen you baked for the whole street?','Erinnern Sie sich an den Stollen, den Sie für die ganze Straße gebacken haben?'],
+ ['You baked Stollen for the whole street. What went in it?','Sie haben Stollen für die ganze Straße gebacken. Was kam hinein?'],
+ ['You baked Stollen. Raisins or almonds?','Sie haben Stollen gebacken. Rosinen oder Mandeln?'],
+ ['Smell this. Stollen.','Riechen Sie mal. Stollen.'],
+ ['(Hold her hand, show the photo.) Stollen.','Stollen.']];const[en,de]=lv[S.lvl-1];
+ return `${SB('11:05')}<div class="body">
+ <div class="top"><div><div class="lbl">Talk Ladder · topic: baking</div><h2>Say it her way</h2></div></div>
+ <div class="c"><div class="lbl">Level for today: ${S.lvl} of 5 · <span style="color:var(--teal)">suggested ${2} from your morning rating</span></div>
+ <div class="seg" style="margin-top:10px">${[1,2,3,4,5].map(n=>`<button data-a="lvl" data-v="${n}" class="${S.lvl==n?'on':''} ${n==4&&S.lvl!=4?'hint':''}">${n}</button>`).join('')}</div>
+ <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px"><span>Full talk</span><span>One word and touch</span></div></div>
+ <div class="c say"><div class="de">„${de}“</div><div style="font-size:14px">${en}</div>${play('l'+S.lvl,de)}<div class="src">${de.split(' ').length} words · built from <u>Told by Peter: Stollen for the street</u></div></div>
+ <button class="act" data-a="next">Open Calm and Joy Kit</button>
+ </div>${TABS(0)}`},
+
+joykit:()=>{const K=[['Music','"Kein schöner Land", WDR 4 playlist','9 of 10','m'],['Photos','Bakery album, 24 photos','8 of 10','p'],['Touch','Kneading dough, flour on hands','8 of 10','t'],['Smell','Cinnamon and vanilla','5 of 7','s'],['Faith','Evening prayer "Müde bin ich, geh zur Ruh"','4 of 6','f'],['Call','Sabine, short video call','3 of 6','c']];
+ return `${SB('11:08')}<div class="body">
+ <div class="top"><div><div class="lbl">Calm and Joy Kit</div><h2>What works for Grete</h2></div></div>
+ <div class="src" style="margin-top:-6px">Ranked by your own ratings after each moment</div>
+ ${K.map(([a,b,c,id],i)=>`<div class="c" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center"><div><span class="tag ${i==0?'a':''}">${a}</span><div style="margin-top:4px">${b}</div><div class="bar" style="margin-top:8px"><i style="width:${c.split(' of ').reduce((a,b)=>a/b)*100}%"></i></div><div class="src">Helped ${c} times</div></div>
+ ${i==0?`<button class="play ${S.play=='kit'?'on':''} hint" data-a="play" data-id="kit" data-de="Kein schöner Land in dieser Zeit">${S.play=='kit'?'On kitchen speaker':'Play'}</button>`:''}</div>`).join('')}
+ </div>${TABS(0)}`},
+
+mood:()=>`${SB('14:00')}<div class="body">
+ <div class="top"><div><div class="lbl">Mood check · 2 minutes</div><h2>How is Grete right now?</h2></div></div>
+ <div class="src" style="margin-top:-6px">You are the sensor. The app never reads her face.</div>
+ <div class="faces">${[0,1,2,3,4].map(n=>`<button data-a="mood" data-v="${n}" aria-label="Mood ${n+1} of 5" class="${S.mood===n?'on':''} ${S.mood===null&&n==3?'hint':''}">${face(n,FC[n])}</button>`).join('')}</div>
+ <div class="c"><div class="lbl">Drinks since lunch</div><div class="seg" style="margin-top:8px">${['None','1 cup','2 cups','3+'].map(v=>`<button data-a="drink" data-v="${v}" class="${S.drink==v?'on':''} ${S.mood!==null&&!S.drink&&v=='1 cup'?'hint':''}">${v}</button>`).join('')}</div></div>
+ <div class="c"><div class="lbl">Afternoon nap</div><div class="seg" style="margin-top:8px">${['No','Under 30 min','Longer'].map(v=>`<button data-a="sleep" data-v="${v}" class="${S.sleep==v?'on':''} ${S.drink&&!S.sleep&&v=='Longer'?'hint':''}">${v}</button>`).join('')}</div></div>
+ ${S.sleep?`<div class="c" style="border:1px solid #F5A52466"><span class="tag a">Heads-up added</span><div style="margin-top:6px">Long nap and only ${S.drink=='None'?'no drinks':S.drink}. On days like this she was restless after 16:00. Offer tea now.</div><div class="src">Based on 11 similar afternoons</div></div><button class="act pri hint" data-a="next">Save, then record a voice note</button>`:''}
+ </div>${TABS(2)}`,
+
+voice:()=>`${SB('14:20')}<div class="body">
+ <div class="top"><div><div class="lbl">Voice note</div><h2>Just talk, hands in the dough</h2></div></div>
+ ${S.rec<2?`<div class="c" style="text-align:center;padding:22px 14px">
+  <div class="rec" style="height:50px">${S.rec?Array.from({length:18},(_,i)=>`<i style="height:${12+((i*11)%34)}px;animation-delay:${i*.06}s"></i>`).join(''):''}</div>
+  <button class="mic ${S.rec?'stop':''} hint" data-a="rec" aria-label="${S.rec?'Stop':'Record'}"></button>
+  <div style="margin-top:10px;color:var(--mute);font-size:14px">${S.rec?'Listening in Tagalog…':'Tap and speak in any language'}</div></div>`:
+ `<div class="bub me">"Kumain si Grete ng kalahati ng tanghalian, isang tasa ng tsaa. Mukhang 3 ang sakit pag tumatayo. Nabanggit niya ang aso nila, si Strolch."</div>
+ <div class="c"><div class="lbl">Draft entries · check each value</div>
+  ${[['Lunch','Half eaten','Mittagessen: Hälfte'],['Fluids','1 cup of tea','1 Tasse Tee'],['Pain (BESD)','3 when standing up','Schmerz 3 beim Aufstehen']].map(([a,b,c])=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:8px 0"><div><b style="font-weight:500">${a}</b><div style="font-size:14px">${b}</div><div class="src">${c}</div></div><span class="tag">confirm</span></div>`).join('')}</div>
+ <div class="c" style="border:1px solid #8B7CF666"><span class="tag v">New memory?</span><div style="margin-top:6px">"A dog called Strolch"</div><div class="src">Not added to her story. It goes to Sabine as a question first.</div></div>
+ <button class="act pri hint" data-a="next">Confirm all and see shift report</button>`}
+ </div>${TABS(2)}`,
+
+shift:()=>`${SB('20:02')}<div class="body">
+ <div class="top"><div><div class="lbl">Shift report · Sat 13 Dec</div><h2>Your day, ready to sign</h2></div></div>
+ <div class="src" style="margin-top:-6px">Drafted only from what you logged today. You read it in English; Jonas gets it in German.</div>
+ <div class="c">${[['Mood','Good morning, restless 17:32 to 17:49'],['Food and drink','Lunch half · fluids 1.1 litres'],['Pain','BESD 3 when standing, 1 at rest'],['What helped','Kneading dough (calmer)'],['For the family','Asked about a dog called Strolch']].map(([a,b])=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="lbl">${a}</div><div>${b} <u style="font-size:12px;color:var(--teal);text-decoration:none">source</u></div></div>`).join('')}</div>
+ ${S.signed?`<div class="toast">Signed and sent to Jonas, in German.</div><div class="c" style="font-size:14px;color:var(--mute)">„Stimmung morgens gut, Unruhe 17:32 bis 17:49. Trinkmenge 1,1 Liter. Schmerz BESD 3 beim Aufstehen …“</div>`:`<button class="act pri hint" data-a="sign">Sign with fingerprint</button>`}
+ </div>${TABS(2)}`,
+
+finter:()=>{const A=S.ans;return `${SB('19:30')}<div class="body">
+ <div class="top"><div><div class="lbl">Story interview · 15 min</div><h2>Filling the gaps</h2></div><span class="tag v">AI assistant</span></div>
+ <div class="c" style="padding:10px 14px"><div class="row" style="justify-content:space-between"><span class="lbl">Life story useful for Maria</span><b>${A?'64':'58'}%</b></div><div class="bar" style="margin-top:6px"><i style="width:${A?64:58}%"></i></div></div>
+ <div class="bub ai">Hello Sabine, I am the Kalinga assistant, an AI. You said your mother baked for the whole street at Christmas. What did she bake?</div>
+ ${A?`<div class="bub me">"Stollen, always Stollen. Peter has her recipe card somewhere, I'll hold it up."</div>
+ <div class="bub ai">Thank you. Here is what I learned: <b>Grete baked Stollen for the street every December.</b> Is that right?</div>
+ <div class="c"><div class="lbl">Proposed fact</div><div>Grete · baked · Stollen for the street · every December</div><div class="row" style="margin-top:8px;gap:6px"><span class="tag a">told</span><span class="src" style="margin:0">Source: audio clip 0:42, Sabine</span></div></div>
+ <button class="act pri hint" data-a="next">Yes. Now show the recipe card</button>`:
+ `<div style="margin-top:auto;text-align:center"><button class="mic hint" data-a="ans" aria-label="Answer by voice"></button><div class="src">Answer by voice, in German or any language</div></div>`}
+ <div class="src">Next best question: "How does she like to be woken?" · it helps Maria most this week</div>
+ </div>${FTABS(0)}`},
+
+fscan:()=>`${SB('19:41')}<div class="body">
+ <div class="top"><div><div class="lbl">Scan an old photo</div><h2>Point and just talk</h2></div></div>
+ <div class="c" style="padding:8px"><svg viewBox="0 0 320 210" width="100%" role="img" aria-label="Old sepia photo of a bakery shop front">
+  <rect width="320" height="210" rx="6" fill="#c9a37a"/><rect x="10" y="10" width="300" height="190" fill="#d9c2a0"/>
+  <rect x="40" y="30" width="240" height="160" fill="#9c7a55"/><rect x="50" y="40" width="220" height="30" fill="#5b4a36"/>
+  <text x="160" y="61" fill="#f4e6cc" font-size="17" text-anchor="middle" font-family="Fraunces,Georgia,serif">Bäckerei Vogel</text>
+  <rect x="55" y="82" width="90" height="80" fill="#e8d6b4"/><rect x="175" y="82" width="90" height="108" fill="#3e2c1c"/>
+  ${[70,92,114].map(x=>`<circle cx="${x}" cy="128" r="9" fill="#b8740a"/>`).join('')}
+  <circle cx="220" cy="120" r="12" fill="#e8d6b4"/><rect x="206" y="132" width="28" height="50" rx="8" fill="#f4efe6"/>
+  ${S.scan?`<rect x="48" y="36" width="224" height="38" fill="none" stroke="#1d6b63" stroke-width="3" rx="4"/><rect x="200" y="104" width="40" height="84" fill="none" stroke="#1d6b63" stroke-width="3" rx="4"/>`:''}
+ </svg></div>
+ ${S.scan?`<div class="c"><div class="lbl">Found in the photo · nothing saved yet</div>
+  ${[['Place','Bäckerei Vogel, Kassel','sign above the door'],['Year','around 1960','car and clothing, low confidence'],['Person','Grete, in her apron?','you said "that\'s Mum"']].map(([a,b,c])=>`<div class="row" style="justify-content:space-between;border-top:1px solid #eee6d8;padding:8px 0"><div><div class="lbl">${a}</div><b style="font-weight:500">${b}</b><div class="src">${c}</div></div><span class="tag a">check</span></div>`).join('')}</div>
+  <button class="act pri hint" data-a="next">Looks right, send for approval</button>`
+ :`<div class="bub me">"That's Mum in front of the shop, I think it was just after they opened."</div><button class="act pri hint" data-a="scan">Read the photo</button>`}
+ </div>${FTABS(0)}`,
+
+fappr:()=>{const F=[['Grete baked Stollen for the street every December','told · Sabine, audio','n'],['Bäckerei Vogel, Kassel, around 1960','documented · photo scan','n'],['A dog called Strolch','suggested · Maria heard it today','n'],['Her first fiancé died in the war','told · Peter','h']];
+ return `${SB('19:50')}<div class="body">
+ <div class="top"><div><div class="lbl">New for Mum's story</div><h2>Approve what Maria sees</h2></div></div>
+ <div class="src" style="margin-top:-6px">Only approved facts reach Maria and Grete's screen.</div>
+ ${F.map(([t,s,k],i)=>{const v=S.ap[i];return `<div class="c" style="${v?'opacity:.7':''}"><div style="font-weight:500">${t}</div><div class="src">${s}</div>
+  ${v?`<span class="tag ${v=='Private'||v=='Hazard'?'h':''}" style="margin-top:8px">${v=='Approve'?'Approved':v=='Hazard'?'Hazard: Maria avoids it':v}</span>`:`<div class="seg" style="margin-top:8px">${(k=='h'?['Hazard','Private','Approve']:['Approve','Private','Reject']).map((b,j)=>`<button data-a="ap" data-i="${i}" data-v="${b}" class="${j==0&&Object.keys(S.ap).length==i?'hint':''}">${b}</button>`).join('')}</div>`}</div>`}).join('')}
+ ${Object.keys(S.ap).length==F.length?'<div class="toast" style="background:#1d6b63;color:#fff">Done. Maria\'s Life Card and Talk Ladder update today.</div>':''}
+ </div>${FTABS(0)}`},
+
+nurse:()=>{const hrs=[8,9,10,11,12,13,14,15,16,17,18,19];const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+ const v=(d,h)=>{let b=h>=16&&h<=18?2.2:h==15||h==19?.8:.15;return Math.min(3,b*((d*7+h*3)%5/4+.5))};
+ const col=x=>x<.5?'#26355a':x<1.2?'#3a3f63':x<2?'#a0612a':'#F5A524';
+ const FL=[['Evening restlessness 4 times this week','up from 2 · threshold 3'],['Fluids under 1 litre Thu and Fri','threshold: 2 days'],['Pain highest at morning washing','BESD median 4 · 12 ratings']];
+ return `<div class="sb"><span>Kalinga Care · Jonas Becker, Pflegefachkraft</span><span>Sat 13 Dec</span></div><div class="body" style="padding:8px 20px 20px">
+ <div class="top"><div><div class="lbl">Grete Vogel · 84 · Kassel</div><h2 style="font-size:26px">Patterns this week</h2></div><span class="tag">Observations only, no diagnosis</span></div>
+ <div class="grid2">
+  <div class="c"><div class="lbl">Restlessness by hour, last 7 days · 31 ratings</div>
+   <div class="heat" style="margin-top:10px"><span></span>${hrs.map(h=>`<span style="text-align:center">${h}</span>`).join('')}
+   ${days.map((d,di)=>`<span>${d}</span>${hrs.map(h=>`<i style="background:${col(v(di,h))}" title="${d} ${h}:00"></i>`).join('')}`).join('')}</div>
+   <div class="src">Most episodes 16:30 to 19:00. More on days with a nap over 1 hour (4 of 5).</div></div>
+  <div class="c"><div class="lbl">Paracetamol as needed · pain before and 45 min after</div>
+   ${[[5,2],[6,2],[4,2],[5,3],[6,4],[5,2]].map(([a,b],i)=>`<div class="row" style="margin-top:6px;font-size:12px"><span style="width:46px;white-space:nowrap;color:var(--mute)">${['1 Dec','3 Dec','5 Dec','8 Dec','10 Dec','12 Dec'][i]}</span><div style="flex:1;position:relative;height:10px;background:var(--line);border-radius:5px"><i style="position:absolute;left:${b*10}%;width:${(a-b)*10}%;height:100%;background:var(--teal);border-radius:5px"></i></div><span style="width:34px;text-align:right">${a}→${b}</span></div>`).join('')}
+   <div class="src">Pain fell by 2 or more after 8 of 10 doses this month</div></div>
+ </div>
+ <div class="c"><div class="lbl">Flags · you decide what to do</div>
+  ${FL.map(([a,b],i)=>`<div class="row" style="justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding:8px 0"><div><b style="font-weight:500">${a}</b><div class="src" style="margin:0">${b}</div></div>
+  ${S.flag[i]?`<span class="tag ${S.flag[i]=='Act'?'a':''}">${S.flag[i]=='Act'?'Task sent to Maria':S.flag[i]=='Seen'?'Seen':'Dismissed'}</span>`:`<div class="seg" style="width:auto">${['Seen','Act','Dismiss'].map(x=>`<button data-a="flag" data-i="${i}" data-v="${x}" style="flex:none;padding:6px 14px" class="${i==0&&x=='Act'?'hint':''}">${x}</button>`).join('')}</div>`}</div>`).join('')}
+  ${S.flag[0]=='Act'?'<div class="src">Care plan note added. Maria sees "Keep the afternoon nap under 45 minutes" on her Today screen.</div>':''}</div>
+ </div>`},
+
+patient:()=>{const O=[['Musik','Music'],['Fotos','Photos'],['Sabine','Call Sabine']];return `<div class="sb"><span>Samstag, 13. Dezember</span><span>10:00</span></div><div class="body" style="padding:10px 22px 24px;gap:16px">
+ <h2 style="font-family:Fraunces,Georgia,serif;font-size:34px;color:#2A1E12;margin-top:6px">Guten Morgen, Grete!</h2>
+ <svg viewBox="0 0 300 170" width="100%" style="border-radius:20px" role="img" aria-label="Photo of the bakery"><rect width="300" height="170" fill="#d9c2a0"/><rect x="30" y="20" width="240" height="140" fill="#9c7a55"/><rect x="40" y="28" width="220" height="28" fill="#5b4a36"/><text x="150" y="48" text-anchor="middle" fill="#f4e6cc" font-size="16" font-family="Fraunces,Georgia,serif">Bäckerei Vogel</text>${[70,100,130].map(x=>`<circle cx="${x}" cy="110" r="12" fill="#b8740a"/>`).join('')}<rect x="180" y="66" width="70" height="94" fill="#3e2c1c"/></svg>
+ <div style="font-size:26px;font-weight:500;line-height:1.25">${S.pb===null?'Was möchten Sie jetzt machen?':S.pb==0?'„Kein schöner Land“ spielt jetzt.':S.pb==1?'Ihre Bäckerei, 1960.':'Sabine wird angerufen …'}</div>
+ ${O.map(([d],i)=>`<button class="pbtn ${S.pb===i?'on':''} ${S.pb===null&&i==0?'hint':''}" data-a="pb" data-i="${i}">${d}</button>`).join('')}
+ </div>`},
+
+fdigest:()=>`${SB('Sun 09:00')}<div class="body">
+ <div class="top"><div><div class="lbl">Weekly letter · 7 to 13 Dec</div><h2>Mum's week</h2></div></div>
+ <div class="c"><div class="lbl">Mood across the week</div><div class="row" style="justify-content:space-between;margin-top:8px">${[3,3,4,2,3,4,3].map((m,i)=>`<div style="text-align:center;font-size:12px;color:#6b7385">${face(m,FC[m])}<div>${'MTWTFSS'[i]}</div></div>`).join('')}</div><div class="src">From Maria's mood checks, 3 a day</div></div>
+ <div class="c"><div class="lbl">Joy moments</div><div style="margin-top:4px">She named every cake on the walk to the old bakery on Tuesday, and sang "Kein schöner Land" twice.</div></div>
+ <div class="c"><div class="lbl">What helps</div><div>Kneading dough in the evening (8 of 10 times)</div><div class="lbl" style="margin-top:8px">What to watch</div><div>She drank less on Thursday and Friday. Jonas is keeping an eye on it.</div></div>
+ <div class="c"><div class="lbl">From Maria, translated from Tagalog</div><div style="font-style:italic">"Your mother laughed today when I got the flour on my nose. She told me about a dog called Strolch. Who was he?"</div>
+ <button class="act pri hint" data-a="reply" style="margin-top:10px">${S.rec?'Voice reply sent to Maria':'Reply by voice'}</button></div>
+ </div>${FTABS(2)}`
+};
+
+const FLOWS=[
+ {n:'Maria starts her day',w:'Carer app · Maria',sub:'Setup, the day as a route, and the life map.',st:[
+  ['welcome','Pick her own language','Maria chooses English or Tagalog. Grete\'s language is fixed to German.','Tap Tagalog to see the next screen translated, then Continue.',['Each user has their own UI language; every stored item keeps its original plus translations.','Phone permissions are explained in plain words. Live location is never shared.']],
+  ['today','Today is a route','Routines, meals, visits and a heads-up before her usual restless window.','Look at Grete\'s weather, then tap See Grete\'s Compass.',['"Weather" is computed from Maria\'s own mood ratings, never from a camera.','Stops marked "from her story" come from approved family facts.']],
+  ['compass','The Compass: her inner world','Memories, people and places are landmarks; sensitive topics are hazards.','Tap any landmark or hazard to see what it means and how we know.',['Every fact links to its source: who told it, when, and with what proof.','Hazards are set by the family. The app never raises them.']]]},
+ {n:'A hard moment at 17:30',w:'Carer app · Maria',sub:'Grete wants to "go home to the bakery". The Moment Coach guides Maria step by step.',st:[
+  ['today','The heads-up arrives','The app warned Maria before the usual restless window.','Tap Open Moment Coach.',['Restless times are learned from Maria\'s ratings over weeks.']],
+  ['coach','Say what is happening','Maria speaks Tagalog or taps a situation.','Tap "She wants to go home to the bakery".',['Speech is turned into text by an EU-hosted service.','Red-flag words bypass the AI and open a fixed emergency screen.']],
+  ['coach2','Turn by turn','Check needs first, then validate, then redirect into something she loves.','Tick the three checks, play the German phrase, then continue.',['Each German phrase has sound, a pronunciation guide and its meaning.','"Worked 7 of 9 evenings" comes from counting past outcomes; the AI only words it.']],
+  ['coach3','Rate the outcome','Two taps teach the app what works for Grete.','Tap Calmer.',['The episode is logged for the nurse with no extra typing.','The ranking for next time updates immediately.']]]},
+ {n:'What to say, what helps',w:'Carer app · Maria',sub:'One topic at five levels of language, and the things that calm her.',st:[
+  ['ladder','Talk Ladder','The same topic, rewritten for how Grete is today.','Tap level 4, then play the phrase.',['Today\'s level is suggested from Maria\'s morning rating.','Levels 1 and 2 use 8 words or fewer. Every line is built from her own story.']],
+  ['joykit','Calm and Joy Kit','Music, photos, touch, smell, faith and calls, ranked by what worked before.','Tap Play to send the song to the kitchen speaker.',['Counts are Maria\'s own ratings after each moment.']]]},
+ {n:'Observe and report',w:'Carer app · Maria',sub:'The carer is the sensor. Voice in any language becomes a clean record.',st:[
+  ['mood','Two-minute mood check','Maria rates mood, drinks and nap herself.','Tap a face, a drink amount, then "Longer" nap.',['No emotion reading from faces or voice, by design and under the EU AI Act.','Combinations like a long nap plus low fluids create heads-ups.']],
+  ['voice','A voice note becomes an observation','Maria talks in Tagalog with her hands busy.','Tap the microphone, then tap again to stop.',['A draft is filled in; Maria confirms every value.','A new memory is never added directly. It becomes a question for the family.']],
+  ['shift','Shift report','Drafted only from what was logged today.','Tap Sign with fingerprint.',['Maria reads it in her language; nurse Jonas receives it in German.','Every line links back to the entries behind it.']]]},
+ {n:'Sabine tells the story',w:'Family app · Sabine',sub:'A useful life story in days, not months. The AI interviews, the family decides.',st:[
+  ['finter','Voice interview that closes gaps','The assistant asks one question at a time and follows up.','Tap the microphone to answer.',['The assistant says it is an AI, as the EU AI Act requires.','Questions are ranked by how much they help the carer this week.','Facts enter as "told", with the audio clip as source.']],
+  ['fscan','Scan an old photo','Point the camera and just talk. Place, year and people are proposed.','Tap Read the photo.',['Nothing is saved until Sabine confirms.','Confidence is shown; unknown stays unknown.']],
+  ['fappr','Approve what the carer sees','New facts from interviews, scans and Maria wait here.','Approve, mark private or mark as hazard, one by one.',['Only approved facts reach Maria and Grete.','Hazards become topics the coach steers around.']]]},
+ {n:'Nurse Jonas sees patterns',w:'Nurse dashboard · Jonas',sub:'Clinically useful observations across the week, with the data behind each one.',st:[
+  ['nurse','Patterns and flags','A heat map of restlessness, pain medicine response and flags against his thresholds.','Tap Act on the first flag.',['Descriptive only: numbers and comparisons, never a diagnosis or dose advice.','Each pattern shows how many data points it rests on.','Act writes a care plan note and a task on Maria\'s Today screen.']]]},
+ {n:'Grete and her family',w:'Patient mode · Family app',sub:'Grete\'s own screen, and the weekly letter that keeps the family close.',st:[
+  ['patient','Grete\'s own screen','Warm paper, very large type, one question and three big buttons, all in German.','Tap Musik. (Musik: music, Fotos: photos, Sabine: call Sabine.)',['No AI talks to Grete. Everything here is family-approved.','Voices are the family\'s own recordings, never a clone.']],
+  ['fdigest','Weekly family letter','Mood, joy moments, what helps, what to watch, and a note from Maria.','Tap Reply by voice.',['Written from the week\'s logged moments only, with links to each.','Maria\'s note is translated; her original stays saved.']]]}
+];
+
+function draw(){
+ const F=FLOWS[S.f],st=F.st[S.s],[id,title,desc,tryit,beh]=st;
+ $('#flows').innerHTML=FLOWS.map((f,i)=>`<button aria-pressed="${i==S.f}" data-f="${i}">${f.n}<small>${f.w}</small></button>`).join('');
+ $('#who').textContent=F.w;$('#ftitle').textContent=F.n;$('#fsub').textContent=F.sub;
+ $('#steps').innerHTML=F.st.map((x,i)=>`<li><button data-s="${i}" class="${i==S.s?'on':i<S.s?'done':''}"><span class="dot"></span><span><b>${x[1]}</b>${i==S.s?`<span class="t">${x[2]}</span>`:''}</span></button></li>`).join('');
+ $('#try').innerHTML='<b>Try:</b> '+tryit;
+ $('#behind').innerHTML=beh.map(b=>`<li>${b}</li>`).join('');
+ $('#prev').disabled=S.f==0&&S.s==0;
+ $('#next').textContent=S.s<F.st.length-1?'Next':S.f<FLOWS.length-1?'Next flow':'Start again';
+ const scr=$('#scr');scr.className='scr '+(id[0]=='f'?'fam':id=='patient'?'pat':'');
+ $('#dev').className='dev'+(id=='nurse'?' wide':'');$('#main').className=id=='nurse'?'w':'';const fb=$('#flows [aria-pressed=true]');fb&&fb.scrollIntoView({block:'nearest',inline:'nearest'});
+ scr.innerHTML=SCREENS[id]();
+}
+function go(f,s){S.f=f;S.s=s;S.rec=0;S.play=null;try{speechSynthesis.cancel()}catch(e){}draw();const h='#'+['day','hard-moment','talk','observe','story','nurse','patient'][f];if(location.hash!=h)history.replaceState(null,'',h)}
+function next(){const F=FLOWS[S.f];if(S.s<F.st.length-1)go(S.f,S.s+1);else go((S.f+1)%FLOWS.length,0)}
+function prev(){if(S.s>0)go(S.f,S.s-1);else if(S.f>0)go(S.f-1,FLOWS[S.f-1].st.length-1)}
+function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=.8;u.onend=()=>{S.play=null;draw()};speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+let timer;
+$('#scr').addEventListener('click',e=>{
+ const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const a=el.dataset.a,d=el.dataset;
+ if(a=='next')return next();
+ if(a=='lang'){S.lang=d.k}
+ if(a=='land'){S.land=d.id}
+ if(a=='sit'){S.rec=1;draw();clearTimeout(timer);timer=setTimeout(()=>{S.rec=0;next()},900);return}
+ if(a=='chk'){S.chk[d.k]=!S.chk[d.k]}
+ if(a=='play'){if(S.play==d.id){S.play=null;try{speechSynthesis.cancel()}catch(x){}}else{S.play=d.id;say(d.de)}}
+ if(a=='rate'){S.rate=d.v}
+ if(a=='lvl'){S.lvl=+d.v}
+ if(a=='mood'){S.mood=+d.v}
+ if(a=='drink'){S.drink=d.v}
+ if(a=='sleep'){S.sleep=d.v}
+ if(a=='rec'){S.rec=S.rec?2:1}
+ if(a=='sign'){S.signed=1}
+ if(a=='ans'){S.ans=1}
+ if(a=='scan'){S.scan=1}
+ if(a=='ap'){S.ap[d.i]=d.v}
+ if(a=='flag'){S.flag[d.i]=d.v}
+ if(a=='pb'){S.pb=+d.i;if(S.pb==0)say('Kein schöner Land in dieser Zeit')}
+ if(a=='reply'){S.rec=1}
+ draw();
+});
+$('#scr').addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.matches('g[data-a]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+$('#flows').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)go(+b.dataset.f,0)});
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)go(S.f,+b.dataset.s)});
+$('#next').onclick=next;$('#prev').onclick=prev;
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key=='ArrowRight')next();if(e.key=='ArrowLeft')prev()});
+function fromHash(){const i=['day','hard-moment','talk','observe','story','nurse','patient'].indexOf(location.hash.slice(1));go(i<0?0:i,0)}
+addEventListener('hashchange',fromHash);fromHash();
+}
+</script>
+</body>
+</html>
